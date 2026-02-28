@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rota PRO - Entregador</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#0f0f0f;
+    color:white;
+}
+
+header{
+    background:#00ff88;
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+    color:black;
+    font-size:18px;
+}
+
+.container{
+    padding:15px;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    border-radius:10px;
+    border:none;
+    padding:10px;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.btn-add{background:#00ff88;}
+.btn-open{background:#007bff; color:white;}
+.btn-clear{background:#ff4444; color:white;}
+
+.item{
+    background:#1f1f1f;
+    padding:12px;
+    border-radius:8px;
+    margin-top:8px;
+}
+</style>
+</head>
+<body>
+
+<header>Rota PRO - Ze Delivery</header>
+
+<div class="container">
+
+<textarea id="input" placeholder="Cole os endereços aqui..."></textarea>
+
+<button class="btn-add" onclick="adicionar()">Adicionar</button>
+<button class="btn-open" onclick="abrirMaps()">Abrir no Google Maps</button>
+<button class="btn-clear" onclick="limpar()">Limpar Tudo</button>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+
+let lista = JSON.parse(localStorage.getItem("rotas")) || [];
+
+function salvar(){
+    localStorage.setItem("rotas", JSON.stringify(lista));
+}
+
+function render(){
+    const div = document.getElementById("lista");
+    div.innerHTML = "";
+    lista.forEach((e,i)=>{
+        div.innerHTML += `<div class="item">${i+1}️⃣ ${e}</div>`;
+    });
+}
+
+function adicionar(){
+    const texto = document.getElementById("input").value.trim();
+    if(!texto) return;
+
+    const novos = texto.split("\n").filter(e=>e!=="");
+    lista = lista.concat(novos);
+    salvar();
+    render();
+    document.getElementById("input").value="";
+}
+
+function abrirMaps(){
+    if(lista.length===0){
+        alert("Adicione endereços primeiro.");
+        return;
+    }
+
+    let url = "https://www.google.com/maps/dir/";
+
+    lista.forEach(e=>{
+        url += encodeURIComponent(e) + "/";
+    });
+
+    window.location.href = url;
+}
+
+function limpar(){
+    if(confirm("Tem certeza que quer apagar tudo?")){
+        lista=[];
+        salvar();
+        render();
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
